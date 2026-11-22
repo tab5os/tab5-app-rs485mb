@@ -1,0 +1,12 @@
+# M6 sample: Modbus RTU over the RS-485 port (half duplex, DIR on G34).
+# Termination is the 120 ohm DIP switch next to the connector.
+id          = "com.tab5os.rs485mb"
+name        = "RS-485 Modbus"
+version     = "1.0.0"
+entry       = "main.lua"
+memory_mb   = 1
+permissions = ["rs485"]
+
+[[commands]]
+id    = "selfcheck"
+title = "RS-485 Modbus: self-check"
