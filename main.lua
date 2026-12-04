@@ -9,7 +9,7 @@ local kv    = require "tb.kv"
 local fs    = require "tb.fs"
 local timer = require "tb.timer"
 local apps  = require "tb.apps"
-local check = require "selfcheck"
+local check = require "tb.selfcheck"
 
 local FCS = {
   { code = 3, name = "FC03", long = "Read holding registers", what = "Register" },
@@ -238,7 +238,7 @@ local poll_btn
 local function set_polling(on)
   polling = on
   poll_timer(on and not suspended)
-  if poll_btn then poll_btn:set_text(on and "Stop polling" or "Poll") end
+  if poll_btn then poll_btn:set_text(on and (ui.icon.stop .. "  Stop") or (ui.icon.sync .. "  Poll")) end
   if on then
     log("Polling every " .. (POLL_MS[cfg.poll_i] // 1000) .. " s")
     status("Polling every " .. (POLL_MS[cfg.poll_i] // 1000) .. " s")
@@ -284,7 +284,7 @@ local function export_csv()
 end
 
 local function reveal()
-  if not last_saved then status("Nothing exported yet (Ctrl+S)") return end
+  if not last_saved then status("Nothing exported yet") return end
   local ok, err = apps.open(last_saved, "com.tab5os.files")
   if not ok and err ~= "cancelled" then ok, err = apps.open((last_saved:gsub("[^/]+$", ""))) end
   if not ok and err ~= "cancelled" then status("Files: " .. tostring(err)) end
@@ -341,7 +341,7 @@ local function edit(i)
     W.edit_field:set_text(tostring(cfg[k]))
     W.edit_row:show()
     W.edit_field:focus()
-    status("Enter saves; an empty value cancels")
+    status("Edit value")
   end
 end
 
@@ -394,11 +394,11 @@ local win = ui.window{
         ui.text{ "", id = "edit_label" },
         ui.field{ id = "edit_field", grow = 1, on_submit = function(_, t) edit_submit(t) end },
       },
-      ui.list{ id = "results", items = s.bind.results, grow = 1, empty = "No reading yet. Press R to read, P to poll." },
+      ui.list{ id = "results", items = s.bind.results, grow = 1, empty = "No readings · R read · P poll" },
       ui.row{
-        ui.button{ "Read", key = "r", on_press = function() send_now() end },
-        ui.button{ "Poll", id = "pbtn", key = "p", on_press = function() set_polling(not polling) end },
-        ui.button{ "Scan", key = "s", on_press = function() scan_slaves() end },
+        ui.button{ ui.icon.download .. "  Read", key = "r", on_press = function() send_now() end },
+        ui.button{ ui.icon.sync .. "  Poll", id = "pbtn", key = "p", on_press = function() set_polling(not polling) end },
+        ui.button{ ui.icon.search .. "  Scan", key = "s", on_press = function() scan_slaves() end },
       },
       ui.list{ id = "log", items = s.bind.log, grow = 1, empty = "Termination is the DIP switch by the connector" },
       ui.text{ s.bind.status, style = "small" },
@@ -422,7 +422,7 @@ show_settings()
 s.results = {}
 s.log = {}
 START_STATUS = { [true] = "Serial " .. serial_text() .. "; E edits the settings",
-                 [false] = "Serial " .. serial_text() .. "; Enter on a setting edits it" }
+                 [false] = "Serial " .. serial_text() }
 status(START_STATUS[compact])
 W.settings:focus()
 
